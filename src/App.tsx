@@ -512,7 +512,7 @@ export default function App() {
       case 'fill': return '这段音组缺了一个音——听一听，点琴键把它补上'
       case 'sing': return '听示范，跟着唱出这三个音（唱准一个亮一个）'
       case 'sing2': return `听先后两个音：第一个是 ${displayName(question.a)}——把第二个音唱出来`
-      case 'play2': return `听先后两个音：第一个音的琴键亮着①——把第二个音弹出来`
+      case 'play2': return '听先后两个音：第一个音的琴键亮着①——把第二个音弹出来'
       case 'dynote': return '听先后两个音：第二个音比第一个音——' // 第二阶段文案在渲染处按 dynStage 覆盖
       case 'playalong': return '跟着音乐弹：长条碰到金色节拍线时，按下它那一行的琴键'
     }
@@ -894,7 +894,7 @@ export default function App() {
 
           {q.kind === 'judge' && (
             <div className="staffBox judgeBox">
-              <Staff clef="treble" midi={q.shown} width={300} />
+              <Staff clef={q.clef} midi={q.shown} width={300} />
               <p className="judgeClaim">这个音是 <b>{displayName(q.midi)}</b></p>
             </div>
           )}
@@ -1028,7 +1028,7 @@ export default function App() {
                           : q.kind === 'dynote'
                             ? (picked.startsWith('key:')
                               ? `更响的那个音是 ${displayName(q.target)}（琴键上已亮出 ✓）`
-                              : `正确答案：第二个音${questionAnswer(q)}——更响的是 ${displayName(q.target)}`)
+                              : `正确答案：第二个音${q.answer === 'louder' ? '更响' : '更轻'}——更响的是 ${displayName(q.target)}`)
                             : q.kind === 'playalong'
                               ? '跟着滚动长条再练一次：到线就按键，没跟上音乐会等你'
                               : q.kind === 'place'
