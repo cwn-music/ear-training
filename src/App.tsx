@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import {
   LESSONS, UNITS, lessonOf,
+  UNIT1_PROGRESS_KEY, unit1LessonNumber, isUnit1Lesson,
 } from './lessons'
 import {
   type Question, type DirectAns, type Kind,
@@ -23,8 +24,9 @@ import Piano from './Piano'
 import Learn from './Learn'
 import Unit1Lesson1 from './Unit1Lesson1'
 import Unit1Lesson2 from './Unit1Lesson2'
+import Unit1Lesson from './Unit1Lesson'
 
-type Phase = 'home' | 'map' | 'lesson1' | 'lesson2' | 'learn' | 'playing' | 'done' | 'placementDone'
+type Phase = 'home' | 'map' | 'lesson1' | 'lesson2' | 'unit1' | 'learn' | 'playing' | 'done' | 'placementDone'
 
 const QUIZ_COUNT = 8
 const PASS_SCORE = 6
@@ -125,6 +127,8 @@ const PLACEMENT_TARGETS = [0, 4, 8, 13, 16]
 export default function App() {
   const [phase, setPhase] = useState<Phase>('home')
   const [maxUnlocked, setMaxUnlocked] = useState(() => load(P_PROGRESS, 1))
+  const [unit1Max, setUnit1Max] = useState(() => Math.min(7, Math.max(1, load<number>(UNIT1_PROGRESS_KEY, 0) || Math.min(3, Math.max(1, load<number>(P_PROGRESS, 1))))))
+  const [unit1Lesson, setUnit1Lesson] = useState<3 | 4 | 5 | 6>(3)
   const [streak, setStreak] = useState(() => load(P_STREAK, { count: 0, last: '' }))
   const [wrongBook, setWrongBook] = useState<Record<string, number>>(() => load(P_WRONG, {}))
   const [level, setLevel] = useState(1)
@@ -166,6 +170,10 @@ export default function App() {
   useEffect(() => {
     save(P_PROGRESS, maxUnlocked)
   }, [maxUnlocked])
+
+  useEffect(() => {
+    save(UNIT1_PROGRESS_KEY, unit1Max)
+  }, [unit1Max])
 
   const warmup = () => {
     if (!audioReady.current) {
@@ -504,7 +512,7 @@ export default function App() {
       case 'fill': return '这段音组缺了一个音——听一听，点琴键把它补上'
       case 'sing': return '听示范，跟着唱出这三个音（唱准一个亮一个）'
       case 'sing2': return `听先后两个音：第一个是 ${displayName(question.a)}——把第二个音唱出来`
-      case 'play2': return '听先后两个音：第一个音的琴键亮着①——把第二个音弹出来'
+      case 'play2': return `听先后两个音：第一个音的琴键亮着①——把第二个音弹出来`
       case 'dynote': return '听先后两个音：第二个音比第一个音——' // 第二阶段文案在渲染处按 dynStage 覆盖
       case 'playalong': return '跟着音乐弹：长条碰到金色节拍线时，按下它那一行的琴键'
     }
@@ -670,32 +678,36 @@ export default function App() {
     }, 1150)
   }
 
-  // 新第1课独立完成八个任务后，沿用原有关卡解锁与连续打卡规则。
-  const completeLesson1 = () => {
+  const recordStreak = () => {
     const today = new Date().toISOString().slice(0, 10)
     const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
     const count = streak.last === today ? streak.count : streak.last === yesterday ? streak.count + 1 : 1
     const next = { count, last: today }
     setStreak(next)
     save(P_STREAK, next)
+  }
+
+  const completeLesson1 = () => {
+    recordStreak()
+    setUnit1Max(previous => Math.max(previous, 2))
     setMaxUnlocked(Math.max(maxUnlocked, 2))
   }
 
-  // 第2课同样沿用原有关卡解锁与连续打卡规则。
   const completeLesson2 = () => {
-    const today = new Date().toISOString().slice(0, 10)
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
-    const count = streak.last === today ? streak.count : streak.last === yesterday ? streak.count + 1 : 1
-    const next = { count, last: today }
-    setStreak(next)
-    save(P_STREAK, next)
+    recordStreak()
+    setUnit1Max(previous => Math.max(previous, 3))
     setMaxUnlocked(Math.max(maxUnlocked, 3))
+  }
+
+  const completeUnit1Lesson = () => {
+    recordStreak()
+    setUnit1Max(previous => Math.max(previous, Math.min(7, unit1Lesson + 1)))
   }
 
   // —— 多设备进度同步：导出/导入同步码 ——
   const syncCode = () => {
     try {
-      return btoa(JSON.stringify({ p: maxUnlocked, s: streak, w: wrongBook }))
+      return btoa(JSON.stringify({ p: maxUnlocked, u1: unit1Max, s: streak, w: wrongBook }))
     } catch {
       return ''
     }
@@ -716,9 +728,11 @@ export default function App() {
 
   const importSync = () => {
     try {
-      const d = JSON.parse(atob(syncIn.trim())) as { p?: number; s?: { count: number; last: string }; w?: Record<string, number> }
+      const d = JSON.parse(atob(syncIn.trim())) as { p?: number; u1?: number; s?: { count: number; last: string }; w?: Record<string, number> }
       if (typeof d.p !== 'number' || d.p < 1 || d.p > 999) throw new Error('bad')
+      if (d.u1 !== undefined && (typeof d.u1 !== 'number' || d.u1 < 1 || d.u1 > 7)) throw new Error('bad')
       localStorage.setItem(P_PROGRESS, JSON.stringify(Math.round(d.p)))
+      localStorage.setItem(UNIT1_PROGRESS_KEY, JSON.stringify(Math.round(d.u1 ?? Math.min(3, Math.max(1, d.p)))))
       localStorage.setItem(P_STREAK, JSON.stringify(d.s ?? { count: 0, last: '' }))
       localStorage.setItem(P_WRONG, JSON.stringify(d.w ?? {}))
       location.reload()
@@ -757,22 +771,30 @@ export default function App() {
           <h3>
             {u.name}
             <span className="unitCount">
-              {u.lessonIds.filter(id => id < maxUnlocked).length} / {u.lessonIds.length} 只海螺
+              {u.id === 1 ? unit1Max - 1 : u.lessonIds.filter(id => id < maxUnlocked).length} / {u.lessonIds.length} 只海螺
             </span>
           </h3>
           <div className="lessonGrid">
             {u.lessonIds.map(id => {
-              const locked = id > maxUnlocked
-              const done = id < maxUnlocked
+              const unit1Number = u.id === 1 ? unit1LessonNumber(id) : 0
+              const locked = u.id === 1 ? unit1Number > unit1Max : id > maxUnlocked
+              const done = u.id === 1 ? unit1Number < unit1Max : id < maxUnlocked
               return (
                 <button
                   key={id}
                   className={'lessonNode' + (locked ? ' locked' : done ? ' done' : '')}
                   disabled={locked}
-                  onClick={() => { warmup(); setLevel(id); setPhase(id === 1 ? 'lesson1' : id === 2 ? 'lesson2' : 'learn') }}
+                  onClick={() => {
+                    warmup()
+                    setLevel(id)
+                    if (u.id === 1 && isUnit1Lesson(id)) {
+                      if (unit1Number >= 3) setUnit1Lesson(unit1Number as 3 | 4 | 5 | 6)
+                      setPhase(unit1Number === 1 ? 'lesson1' : unit1Number === 2 ? 'lesson2' : 'unit1')
+                    } else setPhase('learn')
+                  }}
                 >
                   {done && <img className="badgeIcon" src="/badges/conch.png" alt="" />}
-                  <span className="lessonNum">{id}</span>
+                  <span className="lessonNum">{u.id === 1 ? unit1Number : id}</span>
                   <span className="lessonTitle">{lessonOf(id).title}</span>
                 </button>
               )
@@ -872,7 +894,7 @@ export default function App() {
 
           {q.kind === 'judge' && (
             <div className="staffBox judgeBox">
-              <Staff clef={q.clef} midi={q.shown} width={300} />
+              <Staff clef="treble" midi={q.shown} width={300} />
               <p className="judgeClaim">这个音是 <b>{displayName(q.midi)}</b></p>
             </div>
           )}
@@ -1006,7 +1028,7 @@ export default function App() {
                           : q.kind === 'dynote'
                             ? (picked.startsWith('key:')
                               ? `更响的那个音是 ${displayName(q.target)}（琴键上已亮出 ✓）`
-                              : `正确答案：第二个音${q.answer === 'louder' ? '更响' : '更轻'}——更响的是 ${displayName(q.target)}`)
+                              : `正确答案：第二个音${questionAnswer(q)}——更响的是 ${displayName(q.target)}`)
                             : q.kind === 'playalong'
                               ? '跟着滚动长条再练一次：到线就按键，没跟上音乐会等你'
                               : q.kind === 'place'
@@ -1278,6 +1300,7 @@ export default function App() {
       {phase === 'map' && map}
       {phase === 'lesson1' && <Unit1Lesson1 onBack={() => setPhase('map')} onLessonComplete={completeLesson1} />}
       {phase === 'lesson2' && <Unit1Lesson2 onBack={() => setPhase('map')} onLessonComplete={completeLesson2} />}
+      {phase === 'unit1' && <Unit1Lesson lessonNumber={unit1Lesson} onBack={() => setPhase('map')} onLessonComplete={completeUnit1Lesson} />}
       {phase === 'learn' && <Learn lessonId={level} onStart={() => startLevel(level)} onBack={() => setPhase('map')} />}
       {phase === 'playing' && playing}
       {phase === 'done' && done}

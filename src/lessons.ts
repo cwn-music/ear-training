@@ -2,8 +2,14 @@
 export interface Lesson { id: number; title: string; goal: string }
 export interface Unit { id: number; name: string; lessonIds: number[] }
 
+// 新第一单元使用独立进度，保留后续单元的原始 ID，避免影响既有学习内容。
+export const UNIT1_LESSON_IDS = [1, 2, 3, 24, 25, 26] as const
+export const UNIT1_PROGRESS_KEY = 'muse-u1-progress-v2'
+export const unit1LessonNumber = (id: number) => UNIT1_LESSON_IDS.indexOf(id as typeof UNIT1_LESSON_IDS[number]) + 1
+export const isUnit1Lesson = (id: number) => unit1LessonNumber(id) > 0
+
 export const UNITS: Unit[] = [
-  { id: 1, name: '单元一 · 声音的奥秘', lessonIds: [1, 2, 3, 4] },
+  { id: 1, name: '单元一 · 声音的奥秘', lessonIds: [...UNIT1_LESSON_IDS] },
   { id: 2, name: '单元二 · 音高与旋律', lessonIds: [5, 6, 7, 8, 9, 10, 11, 12, 13] },
   { id: 3, name: '单元三 · 小小音乐家', lessonIds: [14, 15, 16, 17, 18, 19, 20, 21, 22, 23] },
 ]
@@ -32,6 +38,9 @@ export const LESSONS: Lesson[] = [
   { id: 21, title: '视唱综合', goal: '看谱唱音' },
   { id: 22, title: '全音域识谱', goal: '高低音谱表混合' },
   { id: 23, title: '毕业音乐会', goal: '全部技能综合' },
+  { id: 24, title: '跟上均匀的步子', goal: '建立稳定单位拍，认识四拍小节与四分音符，并完成《玛丽》第一小节' },
+  { id: 25, title: '一个声音占几拍', goal: '感知声音延续而拍子继续，学习二分音符、全音符与原谱短句' },
+  { id: 26, title: '完成原谱版《玛丽》', goal: '先分句再连起来，完成 8 小节、26 音、32 拍的原谱右手旋律' },
 ]
 
 export const lessonOf = (id: number) => LESSONS.find(l => l.id === id)!
@@ -39,6 +48,6 @@ export const lessonOf = (id: number) => LESSONS.find(l => l.id === id)!
 export const INSTRUMENTS = [
   { id: 'piano', name: '钢琴', desc: '音域宽广，力度层次丰富，可同时在多个音区演奏。', img: '/instruments/piano.webp' },
   { id: 'violin', name: '小提琴', desc: '四根弦从低到高依次是 sol、re、la、mi，音色接近人声。', img: '/instruments/violin.webp' },
-  { id: 'flute', name: '长笛', desc: '木管乐器，靠气流在管内振动发声，音色清澈透明。', img: '/instruments/flute.webp' },
+  { id: 'flute', name: '长笛', desc: '四根弦从低到高依次是 sol、re、la、mi，音色接近人声。', img: '/instruments/flute.webp' },
   { id: 'trumpet', name: '小号', desc: '铜管乐器，靠嘴唇振动发声，音色明亮有力。', img: '/instruments/trumpet.webp' },
 ] as const
