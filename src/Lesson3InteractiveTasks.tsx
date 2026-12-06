@@ -123,7 +123,7 @@ type PlacementMethod = 'tap' | 'drag'
 export function Lesson3OrderStairsTask({ mode, seed, onDone }: { mode: 'sound' | 'solfege'; seed: number; onDone: TaskDone }) {
   const cards = useMemo(() => shuffled<Midi>([60, 62, 64], seed), [seed])
   const [selected, setSelected] = useState<Midi | null>(null)
-  const [placed, setPlaced] = useState<Partial<Record<Level, Midi>>({})
+  const [placed, setPlaced] = useState<Partial<Record<Level, Midi>>>({})
   const [dragging, setDragging] = useState<Midi | null>(null)
   const [dragOver, setDragOver] = useState<Level | null>(null)
   const [lastPlaced, setLastPlaced] = useState<Midi | null>(null)
@@ -440,7 +440,7 @@ export function Lesson3StaffPlaceTask({ seed, onDone }: { seed: number; onDone: 
 function Lesson3SolfegeKeysTask({ seed, staffLogs, onDone }: { seed: number; staffLogs: Record<string, unknown>[]; onDone: TaskDone }) {
   const cards = useMemo(() => shuffled<Midi>([60, 62, 64], seed), [seed])
   const [selected, setSelected] = useState<Midi | null>(null)
-  const [placed, setPlaced] = useState<Partial<Record<Midi, Midi>>({})
+  const [placed, setPlaced] = useState<Partial<Record<Midi, Midi>>>({})
   const [dragOver, setDragOver] = useState<Midi | null>(null)
   const [lastPlaced, setLastPlaced] = useState<Midi | null>(null)
   const [wrongKey, setWrongKey] = useState<Midi | null>(null)
