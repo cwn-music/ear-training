@@ -1,0 +1,178 @@
+/* 第3课专用：沿用纸面、海螺、墨色与金色，不改变其他课程。 */
+.muse-lesson3 .muse-stairs {
+  width: min(100%, 450px);
+  gap: 8px;
+}
+.muse-lesson3 .muse-stair {
+  position: relative;
+  min-height: 72px;
+  border: 2px solid var(--muse-ink);
+  border-radius: 16px 12px 15px 11px;
+  color: var(--muse-ink);
+  transition: transform 180ms ease-out, background-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+.muse-lesson3 .muse-stair.high { width: 74%; margin: 0 auto; }
+.muse-lesson3 .muse-stair.middle { width: 87%; margin: 0 auto; }
+.muse-lesson3 .muse-stair.low { width: 100%; margin: 0; }
+.muse-lesson3 .muse-stair span { position: absolute; top: 5px; left: 12px; font-size: 13px; color: #786D58; }
+.muse-lesson3 .muse-stair.marked {
+  background: #FBF6E8;
+  box-shadow: inset 0 0 0 3px var(--muse-gold), 0 6px 16px rgba(34, 48, 74, .1);
+  animation: muse-l3-target-breathe 1.8s ease-in-out infinite;
+}
+.muse-lesson3 .muse-choice { transition: transform 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out; }
+.muse-lesson3 .muse-choice.selected { background: #FBF6E8; box-shadow: inset 0 0 0 3px var(--muse-gold); }
+.muse-lesson3 .muse-choice.correct { background: #EEF3E9; box-shadow: inset 0 0 0 3px var(--muse-grass); animation: muse-l3-place 280ms ease-out; }
+.muse-lesson3 .muse-choice.wrong { border-color: var(--muse-brick); background: #FBF1E7; animation: muse-l3-wrong 320ms ease-out; }
+.muse-l3-sound-icon { width: 38px; height: 38px; fill: var(--muse-ink); }
+.muse-l3-sound-icon path:last-child { fill: none; stroke: var(--muse-gold); stroke-width: 2.4; stroke-linecap: round; }
+
+.muse-l3-step-board { max-width: 450px; margin: 14px auto; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.muse-l3-step-slot {
+  position: relative;
+  min-height: 92px;
+  padding: 20px 8px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--muse-ink);
+  border-radius: 16px 12px 15px 11px;
+  background: var(--muse-paper);
+  transition: transform 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+.muse-l3-step-slot.high { width: 74%; }
+.muse-l3-step-slot.middle { width: 87%; }
+.muse-l3-step-slot.low { width: 100%; }
+.muse-l3-step-label { position: absolute; top: 3px; left: 10px; color: #786D58; font-size: 12px; }
+.muse-l3-empty-slot { width: 100%; min-height: 54px; border: 0; background: transparent; color: #786D58; cursor: pointer; }
+.muse-l3-step-slot.drag-target, .muse-l3-key-target.drag-target {
+  border-color: var(--muse-gold);
+  background: #FBF0CE;
+  box-shadow: inset 0 0 0 2px var(--muse-gold), 0 7px 18px rgba(34, 48, 74, .15);
+  transform: scale(1.035);
+}
+.muse-l3-step-slot.drag-target .muse-l3-empty-slot { color: #654A16; font-weight: 750; }
+.muse-l3-step-slot.wrong, .muse-l3-key-target.wrong { border-color: var(--muse-brick); background: #FBF1E7; animation: muse-l3-wrong 320ms ease-out; }
+.muse-l3-pending-cards { max-width: 450px; margin: 12px auto 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.muse-l3-order-card {
+  position: relative;
+  min-width: 0;
+  min-height: 104px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1.8px solid var(--muse-ink);
+  border-radius: 16px 12px 15px 11px;
+  background: var(--muse-card);
+  box-shadow: 0 3px 0 var(--muse-kraft);
+  cursor: grab;
+  transition: opacity 150ms ease-out, transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+.muse-l3-order-card > span { font-size: 12px; color: #786D58; }
+.muse-l3-order-card.selected { box-shadow: inset 0 0 0 3px var(--muse-gold), 0 4px 0 var(--muse-kraft); }
+.muse-l3-order-card.dragging { opacity: .42; transform: scale(.95); cursor: grabbing; }
+.muse-l3-order-card.just-placed, .muse-l3-name-disc.just-placed { animation: muse-l3-place 280ms ease-out; }
+.muse-l3-step-slot .muse-l3-order-card { min-height: 60px; width: min(180px, 100%); padding: 4px; flex-direction: row; flex-wrap: wrap; cursor: pointer; box-shadow: none; }
+.muse-l3-step-slot .muse-l3-order-card .muse-l3-sound-icon { width: 28px; height: 28px; }
+.muse-l3-solfege { font-family: Georgia, serif; font-size: 27px; font-weight: 700; }
+.muse-l3-staff-reveal { animation: muse-l3-reveal 480ms ease-out; transform-origin: top; }
+
+.muse-l3-staff-board { width: min(100%, 560px); margin: 10px auto; border: 1.5px solid var(--muse-kraft); border-radius: 16px 12px 15px 11px; background: var(--muse-card); overflow: hidden; }
+.muse-l3-staff-board svg { display: block; width: 100%; height: auto; }
+.muse-l3-staff-line { fill: none; stroke: var(--muse-ink); stroke-width: 1.5; opacity: .68; }
+.muse-l3-ledger-line { fill: none; stroke: var(--muse-ink); stroke-width: 1.7; }
+.muse-l3-staff-target { cursor: pointer; outline: none; }
+.muse-l3-staff-target rect { fill: transparent; stroke: transparent; stroke-width: 1.5; transition: fill 120ms ease-out, stroke 120ms ease-out; }
+.muse-l3-staff-target.available rect { fill: rgba(185, 150, 47, .08); stroke: rgba(185, 150, 47, .45); stroke-dasharray: 5 4; }
+.muse-l3-staff-target.highlighted rect { fill: rgba(185, 150, 47, .27); stroke: var(--muse-gold); stroke-width: 2.5; stroke-dasharray: none; }
+.muse-l3-position-name { fill: #715716; font-family: Georgia, serif; font-size: 13px; font-weight: 700; pointer-events: none; }
+.muse-l3-note-handle { cursor: grab; touch-action: none; outline: none; }
+.muse-l3-note-handle.dragging { cursor: grabbing; }
+.muse-l3-note-handle circle { fill: var(--muse-card); stroke: var(--muse-ink); stroke-width: 2.5; filter: drop-shadow(0 3px 3px rgba(34, 48, 74, .16)); transition: fill 120ms ease-out, stroke 120ms ease-out; }
+.muse-l3-note-handle.selected circle, .muse-l3-note-handle.dragging circle { fill: #FBF0CE; stroke: var(--muse-gold); stroke-width: 4; }
+.muse-l3-note-handle ellipse { fill: var(--muse-ink); }
+.muse-l3-note-handle path { fill: none; stroke: var(--muse-ink); stroke-width: 3; stroke-linecap: round; }
+.muse-l3-note-handle text { fill: var(--muse-gold); font-size: 18px; font-weight: 700; pointer-events: none; }
+.muse-l3-drag-hint { fill: #786D58; font-size: 10px; pointer-events: none; }
+.muse-l3-staff-tap-options { width: min(100%, 560px); margin: 8px auto 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.muse-l3-staff-tap-options button { min-width: 0; min-height: 58px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1.7px solid var(--muse-gold); border-radius: 12px 9px 13px 10px; background: #FBF6E8; cursor: pointer; }
+.muse-l3-staff-tap-options strong { font-family: Georgia, serif; font-size: 19px; }
+.muse-l3-staff-tap-options span { font-size: 12px; color: #786D58; }
+.muse-l3-note-just-placed { transform-box: fill-box; transform-origin: center; animation: muse-l3-place 300ms ease-out; }
+.muse-l3-success-ring { fill: none; stroke: var(--muse-gold); stroke-width: 2; stroke-dasharray: 5 5; animation: muse-l3-ring 500ms ease-out; }
+.muse-l3-note-wrong { opacity: .65; animation: muse-l3-wrong 320ms ease-out; }
+
+.muse-l3-key-board { position: relative; width: min(100%, 430px); height: 190px; margin: 16px auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.muse-l3-key-target { position: relative; display: flex; align-items: flex-end; justify-content: center; padding: 12px 6px 18px; border: 2px solid var(--muse-ink); border-radius: 4px 4px 13px 13px; background: var(--muse-card); transition: transform 160ms ease-out, background-color 160ms ease-out; }
+.muse-l3-key-target > button { width: 100%; min-height: 54px; border: 0; background: transparent; color: #786D58; cursor: pointer; }
+.muse-l3-key-index { position: absolute; left: 9px; bottom: 5px; color: #9A8C74; font-size: 11px; }
+.muse-l3-black-keys { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.muse-l3-black-keys span { position: absolute; top: -2px; width: 17%; height: 96px; border-radius: 0 0 7px 7px; background: var(--muse-ink); }
+.muse-l3-black-keys span:first-child { left: 25%; }
+.muse-l3-black-keys span:last-child { right: 25%; }
+.muse-l3-disc-row { min-height: 86px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 18px; margin: 12px 0; }
+.muse-l3-name-disc { width: 72px; height: 72px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 72px; border: 2px solid var(--muse-ink); border-radius: 50%; background: var(--muse-card); box-shadow: 0 4px 0 var(--muse-kraft); color: var(--muse-ink); font-family: Georgia, serif; font-size: 23px; font-weight: 700; cursor: grab; }
+.muse-l3-name-disc.selected { background: #FBF0CE; box-shadow: inset 0 0 0 3px var(--muse-gold), 0 4px 0 var(--muse-kraft); }
+.muse-l3-name-disc.placed { width: 62px; height: 62px; flex-basis: 62px; cursor: default; animation: muse-l3-place 280ms ease-out; }
+
+.muse-l3-match-board { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 14px 0; padding: 8px; border: 1px solid var(--muse-kraft); border-radius: 14px; background: rgba(255, 253, 247, .55); }
+.muse-l3-match-column { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.muse-l3-match-column h2 { min-height: 26px; margin: 0; text-align: center; font-size: 15px; }
+.muse-l3-match-card { position: relative; min-width: 0; min-height: 84px; padding: 7px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1.7px solid var(--muse-ink); border-radius: 13px 10px 14px 11px; background: var(--muse-card); cursor: crosshair; touch-action: none; }
+.muse-l3-match-card.sound { min-height: 104px; }
+.muse-l3-match-card.staff { min-height: 118px; }
+.muse-l3-match-card .muse-single-staff { width: 100%; max-height: 100px; }
+.muse-l3-match-card > span { font-size: 11px; }
+.muse-l3-match-card.selected { background: #FBF0CE; box-shadow: inset 0 0 0 3px var(--muse-gold); }
+.muse-l3-match-card.matched { opacity: 1; border-color: var(--muse-grass); background: #F0F4EB; cursor: default; }
+.muse-l3-match-card .muse-l3-match-check { position: absolute; top: 4px; right: 7px; color: var(--muse-grass); font-size: 17px; font-weight: 800; }
+.muse-l3-match-lines { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.muse-l3-match-lines g { fill: var(--muse-gold); }
+.muse-l3-match-lines path { fill: none; stroke: var(--muse-gold); stroke-width: 4; stroke-linecap: round; }
+.muse-l3-match-lines .drawing path { stroke-width: 5; stroke-dasharray: 9 7; animation: muse-l3-dash 600ms linear infinite; }
+.muse-l3-match-lines .matched { fill: var(--muse-grass); }
+.muse-l3-match-lines .matched path { stroke: var(--muse-grass); animation: muse-l3-line-in 360ms ease-out; }
+.muse-l3-match-lines .wrong { fill: var(--muse-brick); }
+.muse-l3-match-lines .wrong path { stroke: var(--muse-brick); stroke-dasharray: 7 6; animation: muse-l3-wrong 320ms ease-out; }
+
+@keyframes muse-l3-place { from { opacity: .45; transform: translateY(-16px) scale(.86); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes muse-l3-wrong { 0%, 100% { transform: translateX(0); } 35% { transform: translateX(-5px); } 70% { transform: translateX(5px); } }
+@keyframes muse-l3-ring { from { opacity: 1; transform: scale(.6); transform-origin: center; } to { opacity: 0; transform: scale(1.65); transform-origin: center; } }
+@keyframes muse-l3-reveal { from { opacity: 0; transform: scaleY(.7); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes muse-l3-target-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018); } }
+@keyframes muse-l3-dash { to { stroke-dashoffset: -16; } }
+@keyframes muse-l3-line-in { from { opacity: .2; stroke-dasharray: 4 9; } to { opacity: 1; stroke-dasharray: 0; } }
+
+@media (max-width: 480px) {
+  .muse-lesson3 .muse-stair.high { width: 82%; }
+  .muse-lesson3 .muse-stair.middle { width: 91%; }
+  .muse-l3-step-slot { min-height: 82px; }
+  .muse-l3-step-slot.high { width: 82%; }
+  .muse-l3-step-slot.middle { width: 91%; }
+  .muse-l3-pending-cards { gap: 6px; }
+  .muse-l3-order-card { min-height: 96px; padding-inline: 3px; }
+  .muse-l3-order-card .muse-l3-sound-icon { width: 32px; height: 32px; }
+  .muse-l3-match-board { gap: 7px; padding: 5px; }
+  .muse-l3-match-column { gap: 8px; }
+  .muse-l3-match-card { min-height: 74px; font-size: 12px; }
+  .muse-l3-match-card.sound { min-height: 90px; }
+  .muse-l3-match-card.staff { min-height: 103px; }
+  .muse-l3-match-card .muse-single-staff { max-height: 88px; }
+  .muse-l3-key-board { height: 160px; }
+  .muse-l3-black-keys span { height: 78px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .muse-lesson3 .muse-stair,
+  .muse-l3-order-card,
+  .muse-l3-note-handle circle { transition: none; }
+  .muse-lesson3 .muse-stair.marked,
+  .muse-l3-order-card.just-placed,
+  .muse-l3-note-just-placed,
+  .muse-l3-success-ring,
+  .muse-l3-staff-reveal,
+  .muse-l3-match-lines path { animation: none; }
+}
