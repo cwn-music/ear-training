@@ -53,8 +53,8 @@ export function RememberLowTask({ replayNonce, onDone }: TaskProps) {
   if (stage === 'round1' || stage === 'round2') {
     return (
       <section className="l1-task" aria-labelledby="L02T02-title">
-        <h2 id="L02T02-title">记住最低的声音</h2>
-        <p className="l1-guide">先听，再模仿。现在只叫它“声音A”。</p>
+        <h2 id="L02T02-title">模仿声音</h2>
+        <p className="l1-guide">先听，再模仿。</p>
         <p className="l1-item-count">第 {stage === 'round1' ? 1 : 2} 轮，共 2 轮</p>
         <div className="l2-anonymous-hero"><L2Conch /><strong>声音A</strong></div>
         <VoicePracticePanel
@@ -73,7 +73,7 @@ export function RememberLowTask({ replayNonce, onDone }: TaskProps) {
   return (
     <section className="l1-task" aria-labelledby="L02T02-title">
       <h2 id="L02T02-title">{stage === 'between' ? '再听一次，开始第二轮' : '把声音A记牢'}</h2>
-      <p className="l1-guide">{stage === 'between' ? '先听参照，再独立模仿一轮。' : '最后再听一次这个最低的声音。'}</p>
+      {stage === 'between' && <p className="l1-guide">先听参照，再独立模仿一轮。</p>}
       <button className={'l2-anonymous-hero as-button' + (referencePlaying ? ' playing' : '')} onClick={() => void playReference(true)} disabled={referencePlaying}>
         <L2Conch /><strong>声音A</strong><span>点按重听</span>
       </button>
@@ -176,12 +176,13 @@ export function RememberMiddleTask({ replayNonce, onDone }: TaskProps) {
   if (stage === 'voice') {
     return (
       <section className="l1-task" aria-labelledby="L02T03-title">
-        <h2 id="L02T03-title">记住中间的声音</h2>
-        <p className="l1-guide">来了一个新声音，先叫它“声音B”。</p>
+        <h2 id="L02T03-title">模仿声音</h2>
+        <p className="l1-guide">来了一个新声音，</p>
         <div className="l2-anonymous-hero"><L2Conch /><strong>声音B</strong></div>
         <VoicePracticePanel
           targets={[62]}
           replayNonce={replayNonce}
+          showInitialHint={false}
           demoLabel="再听声音B"
           recordLabel="开始模仿"
           continueLabel="和声音A比一比"
@@ -197,7 +198,6 @@ export function RememberMiddleTask({ replayNonce, onDone }: TaskProps) {
   return (
     <section className="l1-task" aria-labelledby="L02T03-title">
       <h2 id="L02T03-title">声音B比声音A高吗？</h2>
-      <p className="l1-guide">两张卡放在同样高的位置，只用耳朵比较。</p>
       <div className="l2-anonymous-cards" aria-label="两张相同高度的匿名声音卡">
         {[60, 62].map((pitch, index) => (
           <button key={pitch} className={'l2-sound-card' + (activePitch === pitch ? ' playing' : '')} disabled={status === 'playing'} onClick={() => void playSingleCard(pitch)}>
@@ -312,12 +312,12 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
   if (stage === 'voice') {
     return (
       <section className="l1-task" aria-labelledby="L02T04-title">
-        <h2 id="L02T04-title">再认识一个更高的声音</h2>
-        <p className="l1-guide">先模仿新声音，再把三张声音卡排上台阶。</p>
+        <h2 id="L02T04-title">再认识一个新声音</h2>
         <div className="l2-anonymous-hero"><L2Conch /><strong>新声音</strong></div>
         <VoicePracticePanel
           targets={[64]}
           replayNonce={replayNonce}
+          showInitialHint={false}
           demoLabel="再听新声音"
           recordLabel="开始模仿"
           continueLabel="开始排高低"
@@ -354,7 +354,7 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
         void playNote(pitch)
       }}
     >
-      <L2SoundIcon /><strong>{cardNamesRef.current.get(pitch)}</strong><span>{placed ? '已放好' : selected === pitch ? '已拿起' : '点按或拖动'}</span>
+      <L2Conch /><strong>{cardNamesRef.current.get(pitch)}</strong><span>{placed ? '已放好' : selected === pitch ? '已拿起' : '点按或拖动'}</span>
     </button>
   )
 

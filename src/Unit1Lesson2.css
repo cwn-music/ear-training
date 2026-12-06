@@ -137,23 +137,28 @@
   cursor: pointer;
 }
 .lesson2Page .l2-step-slot .l2-sound-card { width: min(160px, 100%); min-height: 66px; padding: 4px; flex-direction: row; flex-wrap: wrap; cursor: pointer; }
-.lesson2Page .l2-step-slot .l2-sound-card .l1-sound-icon { width: 28px; height: 28px; }
+.lesson2Page .l2-step-slot .l2-sound-card .l2-conch { width: 30px; height: 30px; }
 .lesson2Page .l2-pending-cards { max-width: 420px; margin: 12px auto 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .lesson2Page .l2-order-card { min-height: 112px; cursor: grab; }
+.lesson2Page .l2-order-card .l2-conch { width: 42px; height: 42px; object-fit: contain; }
 .lesson2Page .l2-order-card:active { cursor: grabbing; }
 
 .lesson2Page .l2-three-key-piano {
+  position: relative;
   width: 100%;
   max-width: 390px;
   height: 148px;
   margin: 16px auto;
   padding: 5px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
   border-radius: 10px 10px 15px 15px;
   background: var(--slate);
   box-shadow: 0 8px 16px rgba(34, 48, 74, 0.1);
+}
+.lesson2Page .l2-piano-white-keys {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
 }
 .lesson2Page .l2-piano-key {
   position: relative;
@@ -179,6 +184,20 @@
 .lesson2Page .l2-piano-key.wrong { background: #fbf1e7; border: 2px dashed #b25e52; color: #7d3831; }
 .lesson2Page .l2-key-index { color: #8a8172; font-size: 0.7rem; }
 .lesson2Page .l2-piano-key strong { font-size: 1.35rem; }
+.lesson2Page .l2-piano-black-keys { position: absolute; inset: 5px; z-index: 2; pointer-events: none; }
+.lesson2Page .l2-piano-black-key {
+  position: absolute;
+  top: 0;
+  width: clamp(25px, 10%, 38px);
+  height: 61%;
+  transform: translateX(-50%);
+  border: 1px solid #101828;
+  border-radius: 0 0 5px 5px;
+  background: var(--slate);
+  box-shadow: inset 0 -5px 0 rgba(255, 255, 255, 0.08), 0 3px 4px rgba(34, 48, 74, 0.24);
+}
+.lesson2Page .l2-piano-black-key.first { left: 33.333%; }
+.lesson2Page .l2-piano-black-key.second { left: 66.666%; }
 
 .lesson2Page .l2-solfege-cards { max-width: 430px; margin: 18px auto 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .lesson2Page .l2-solfege-card {
@@ -202,19 +221,14 @@
 .lesson2Page .l2-solfege-card:disabled { opacity: 0.46; cursor: not-allowed; }
 .lesson2Page .l2-solfege-card.revealed:disabled { opacity: 0.8; }
 .lesson2Page .l2-solfege-card strong { font-size: clamp(1.35rem, 6vw, 1.85rem); }
-.lesson2Page .l2-solfege-card > span:last-child { color: #786d58; font-size: 0.72rem; }
+.lesson2Page .l2-solfege-card > span:last-child { font-size: 0.72rem; color: #786d58; }
 .lesson2Page .l2-reveal-step { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 1px dashed var(--kraft); border-radius: 50%; font-size: 0.72rem; }
 
-.lesson2Page .l2-phrase-banner { max-width: 390px; margin: 12px auto 4px; padding: 10px 14px; display: grid; gap: 3px; border-top: 1px dashed var(--gold); border-bottom: 1px dashed var(--gold); background: #fbf6e8; }
-.lesson2Page .l2-phrase-banner > span { color: #786d58; font-size: 0.78rem; }
+.lesson2Page .l2-phrase-banner { max-width: 390px; margin: 12px auto 4px; padding: 10px 14px; border-top: 1px dashed var(--gold); border-bottom: 1px dashed var(--gold); background: #fbf6e8; }
 .lesson2Page .l2-phrase-banner > strong { font-size: clamp(1.2rem, 5vw, 1.55rem); letter-spacing: 0.06em; }
 .lesson2Page .l2-segment-support { max-width: 410px; margin: 18px auto 4px; display: grid; gap: 12px; }
 .lesson2Page .l2-segment-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .lesson2Page .l2-voice-panel { margin-top: 8px; }
-.lesson2Page .l2-voice-panel .l1-echo-stage { min-height: 92px; }
-.lesson2Page .l2-voice-panel .l1-echo-conch { width: 62px; height: 62px; }
-.lesson2Page .l2-voice-panel .l1-order-markers span { width: auto; min-width: 42px; height: auto; min-height: 42px; padding: 3px 6px; flex-direction: column; line-height: 1.15; }
-.lesson2Page .l2-marker-name { display: block; margin-top: 2px; color: #786d58; font-size: 0.62rem; }
 .lesson2Page .l2-completion-copy { max-width: 31em; margin: 0 auto 20px; line-height: 1.9; }
 .lesson2Page .l2-completion-copy p { margin: 3px 0; }
 

@@ -48,28 +48,34 @@ export function ThreeKeyPiano({
   onPick,
 }: ThreeKeyPianoProps) {
   return (
-    <div className="l2-three-key-piano" aria-label="do、re、mi 三个琴键，位置从左到右固定">
-      {L2_PITCHES.map((pitch, index) => {
-        const name = l2SolfegeOf(pitch)
-        const classes = ['l2-piano-key']
-        if (activePitch === pitch) classes.push('playing')
-        if (correctPitch === pitch) classes.push('correct')
-        if (wrongPitch === pitch) classes.push('wrong')
-        return (
-          <button
-            key={pitch}
-            type="button"
-            data-pitch={pitch}
-            className={classes.join(' ')}
-            disabled={!interactive || disabled}
-            aria-label={`${showNames ? `${name}，` : ''}${['左侧', '中间', '右侧'][index]}琴键`}
-            onClick={() => onPick?.(pitch)}
-          >
-            <span className="l2-key-index" aria-hidden="true">{index + 1}</span>
-            {showNames && <strong>{name}</strong>}
-          </button>
-        )
-      })}
+    <div className="l2-three-key-piano" aria-label="do、re、mi 三个白键，中间带有标准黑键，位置从左到右固定">
+      <div className="l2-piano-white-keys">
+        {L2_PITCHES.map((pitch, index) => {
+          const name = l2SolfegeOf(pitch)
+          const classes = ['l2-piano-key']
+          if (activePitch === pitch) classes.push('playing')
+          if (correctPitch === pitch) classes.push('correct')
+          if (wrongPitch === pitch) classes.push('wrong')
+          return (
+            <button
+              key={pitch}
+              type="button"
+              data-pitch={pitch}
+              className={classes.join(' ')}
+              disabled={!interactive || disabled}
+              aria-label={`${showNames ? `${name}，` : ''}${['左侧', '中间', '右侧'][index]}琴键`}
+              onClick={() => onPick?.(pitch)}
+            >
+              <span className="l2-key-index" aria-hidden="true">{index + 1}</span>
+              {showNames && <strong>{name}</strong>}
+            </button>
+          )
+        })}
+      </div>
+      <div className="l2-piano-black-keys" aria-hidden="true">
+        <span className="l2-piano-black-key first" />
+        <span className="l2-piano-black-key second" />
+      </div>
     </div>
   )
 }

@@ -76,7 +76,6 @@ export default function Lesson2EchoTask({ phrases, replayNonce, onDone }: Props)
       key={`${phraseIndex}-${stage}`}
       targets={targets}
       replayNonce={replayNonce}
-      showSolfege
       demoLabel={targets.length === 3 ? '再听完整短句' : '再听这两个音'}
       recordLabel={targets.length === 3 ? '开始唱完整短句' : '开始唱这两个音'}
       continueLabel={continueLabel}
@@ -87,10 +86,9 @@ export default function Lesson2EchoTask({ phrases, replayNonce, onDone }: Props)
 
   return (
     <section className="l1-task" aria-labelledby="L02T08-title">
-      <h2 id="L02T08-title">三音唱名回声</h2>
+      <h2 id="L02T08-title">模仿声音</h2>
       <p className="l1-item-count">第 {phraseIndex + 1} / {phrases.length} 条短句</p>
       <div className="l2-phrase-banner" aria-label={`当前短句：${phraseNames}`}>
-        <span>{phraseIndex === 0 ? '先往下，再往上' : '从下往上'}</span>
         <strong>{phraseNames}</strong>
       </div>
       <ThreeKeyPiano activePitch={activePitch} showNames />
@@ -108,7 +106,7 @@ export default function Lesson2EchoTask({ phrases, replayNonce, onDone }: Props)
           {audioError && <p className="l1-feedback retry" role="alert">声音没有加载好，请再试一次。</p>}
           <button className="btn primary" onClick={() => setStage('final')}>不用分段，完整模仿</button>
         </div>
-      ) : stage === 'initial' ? voicePanel(currentPhrase, '这条听完了', result => {
+      ) : stage === 'initial' ? voicePanel(currentPhrase, '下一条', result => {
         draftRef.current.initialFull = result
         setStage('support')
       }) : stage === 'segmentFirst' ? voicePanel(currentPhrase.slice(0, 2), '练后两音', result => {

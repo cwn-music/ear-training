@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PitchDetector } from 'pitchy'
 import { getLesson1AudioContext, playLesson1Sequence, stopLesson1Audio } from './lesson1Audio'
-import { l2SolfegeOf } from './lesson2Data'
 
 type PitchAssessmentStatus = 'matched' | 'partial' | 'unstable' | 'different' | 'unclear' | 'unavailable' | 'notAssessed'
 
@@ -27,7 +26,7 @@ export interface L2VoiceResult {
 interface Props {
   targets: number[]
   replayNonce: number
-  showSolfege?: boolean
+  showInitialHint?: boolean
   demoLabel?: string
   recordLabel?: string
   continueLabel?: string
@@ -285,7 +284,7 @@ function feedbackCopy(assessment: PitchAssessment) {
     case 'different':
       return { tone: 'retry', title: '这次音高还没有对准。', detail: '再听一次示范，慢慢唱回去；这次结果不会阻止你继续。' }
     case 'unclear':
-      return { tone: 'retry', title: '这次没有听清音高。', detail: '可以在安静一点的地方再试一次，也可以点“我已模仿”。' }
+      return { tone: 'retry', title: '这次没有听清音高。', detail: '可以在安静一点的地方再试一次，也可以点“跳过模仿”。' }
     case 'unavailable':
       return { tone: 'retry', title: '这台设备暂时无法判断音高。', detail: '录音和模仿参与已保留，可以再试一次。' }
     default:
@@ -296,7 +295,7 @@ function feedbackCopy(assessment: PitchAssessment) {
 export default function VoicePracticePanel({
   targets,
   replayNonce,
-  showSolfege = false,
+  showInitialHint = true,
   demoLabel = '再听',
   recordLabel = '开始模仿',
   continueLabel = '继续',
@@ -316,7 +315,7 @@ export default function VoicePracticePanel({
   const [recording, setRecording] = useState(false)
   const [preparing, setPreparing] = useState(false)
   const [demoPlaying, setDemoPlaying] = useState(false)
-  const [message, setMessage] = useState('先听示范，再轻轻模仿。')
+  const [message, setMessage] = useState(showInitialHint ? '先听示范，再轻轻模仿。' : '')
   const [micMessage, setMicMessage] = useState<string | null>(null)
 
   const recorderRef = useRef<MediaRecorder | null>(null)
@@ -463,7 +462,7 @@ export default function VoicePracticePanel({
         if (!mountedRef.current) return
         setRecording(false)
         setPreparing(false)
-        setMicMessage('这次没有录好，也可以点“我已模仿”继续。')
+        setMicMessage('这次没有录好，也可以点“跳过模仿”继续。')
         setMessage('录音没有成功，不会影响本课完成。')
       }
       recorder.onstop = () => {
@@ -528,7 +527,7 @@ export default function VoicePracticePanel({
       setParticipation({ participated: false, usedMic: false, micPermissionState: permission })
       setPreparing(false)
       setRecording(false)
-      setMicMessage('没有开启麦克风也没关系。你可以自己模仿，再点“我已模仿”。')
+      setMicMessage('没有开启麦克风也没关系。你可以自己模仿，再点“跳过模仿”。')
       setMessage('录音不可用，不会影响听辨成绩和结课。')
     }
   }
@@ -583,7 +582,7 @@ export default function VoicePracticePanel({
     if (recordingStateRef.current || preparingRef.current) return
     stopLesson1Audio()
     setParticipation(previous => ({ ...previous, participated: true }))
-    setMessage('谢谢你把声音模仿出来了，可以继续。')
+    setMessage('已跳过模仿，可以继续。')
   }
 
   const continuePractice = () => {
@@ -653,19 +652,7 @@ export default function VoicePracticePanel({
 
   return (
     <div className="l2-voice-panel">
-      <div className="l1-echo-stage">
-        <img src="/badges/conch.png" alt="海螺" className="l1-echo-conch" />
-        <div className="l1-order-markers" aria-label={`共 ${currentNotes.length} 个音`}>
-          {currentNotes.map((note, index) => (
-            <span key={index}>
-              {index + 1}
-              {showSolfege && <small className="l2-marker-name">{l2SolfegeOf(note)}</small>}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <p className="l1-echo-message" aria-live="polite">{message}</p>
+      {message && <p className="l1-echo-message" aria-live="polite">{message}</p>}
       {micMessage && <p className="l1-mic-message">{micMessage}</p>}
       {recording && <LivePitchIndicator midi={liveMidi} target={livePitchTarget} scaleNotes={currentNotes} />}
       {recording && (
@@ -706,7 +693,7 @@ export default function VoicePracticePanel({
       </div>
 
       <div className="l1-echo-support">
-        <button className="l1-self-report" onClick={selfReport} disabled={recording || preparing}>我已模仿</button>
+        <button className="l1-self-report" onClick={selfReport} disabled={recording || preparing}>跳过模仿</button>
       </div>
       <button className="btn primary big" onClick={continuePractice} disabled={!participation.participated || recording || preparing}>
         {continueLabel}
