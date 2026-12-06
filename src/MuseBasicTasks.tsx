@@ -215,7 +215,7 @@ const LEVEL_MIDI: Record<Level, Midi> = { low: 60, middle: 62, high: 64 }
 export function OrderStairsTask({ mode, seed, onDone }: { mode: 'sound' | 'solfege'; seed: number; onDone: TaskDone }) {
   const cards = useMemo(() => shuffled<Midi>([60, 62, 64], seed), [seed])
   const [selected, setSelected] = useState<Midi | null>(null)
-  const [placed, setPlaced] = useState<Partial<Record<Level, Midi>>>({})
+  const [placed, setPlaced] = useState<Partial<Record<Level, Midi>>({})
   const [errors, setErrors] = useState(0)
   const [plays, setPlays] = useState(0)
   const complete = Object.keys(placed).length === 3
@@ -296,7 +296,8 @@ export function StaffHomes({ showNames = true, onNoteClick, active }: { showName
       {[40, 55, 70, 85, 100].map(y => <path key={y} d={`M10 ${y} H310`} stroke="#22304A" strokeWidth="1.4" opacity="0.72" />)}
       <text x="18" y="103" className="muse-clef">𝄞</text>
       {([60, 62, 64] as Midi[]).map((midi, index) => (
-        <g key={midi} role={onNoteClick ? 'button' : undefined} tabIndex={onNoteClick ? 0 : undefined} onClick={() => onNoteClick?.(midi)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') onNoteClick?.(midi) }} className={onNoteClick ? 'muse-clickable-note' : ''}>
+        <g key={midi} role={onNoteClick ? 'button' : undefined} tabIndex={onNoteClick ? 0 : undefined} aria-label={onNoteClick ? `听 ${SOLFEGE[midi]}` : undefined} onClick={() => onNoteClick?.(midi)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') onNoteClick?.(midi) }} className={onNoteClick ? 'muse-clickable-note' : ''}>
+          {onNoteClick && <rect x={105 + index * 72 - 27} y="25" width="54" height="120" fill="transparent" />}
           {active === midi && <circle cx={105 + index * 72} cy={midi === 60 ? 115 : midi === 62 ? 107.5 : 100} r="18" fill="none" stroke="#B9962F" strokeWidth="3" />}
           <StaffNote midi={midi} x={105 + index * 72} showName={showNames} />
         </g>
@@ -381,7 +382,7 @@ export function StaffPlaceTask({ seed, onDone }: { seed: number; onDone: TaskDon
       </div>
       <TaskFeedback type={correct ? 'correct' : feedback ? 'retry' : 'info'}>{feedback}</TaskFeedback>
       <div className="muse-actions">
-        <button type="button" className="btn ghost" onClick={() => void playSingle(target)}>重听当前音</button>
+        <button type="button" className="btn ghost" onClick={() => void place(target, 'tap')}>重听当前音</button>
         <button type="button" className="btn ghost" onClick={() => { setUsedReference(true); void playMuseSequence([{ at: 0, beats: 0.6, midi: 60 }, { at: 0.9, beats: 0.6, midi: target }]) }}>听 do 参照</button>
         {correct && <button type="button" className="btn primary" onClick={() => { if (index === 2) onDone({ items: logs.current, completed: true }); else setIndex(index + 1) }}>{index === 2 ? '完成这个任务' : '下一题'}</button>}
       </div>
