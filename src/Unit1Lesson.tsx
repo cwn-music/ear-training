@@ -197,8 +197,8 @@ export default function Unit1Lesson({ lessonNumber, onBack, onLessonComplete }: 
         {canResume && <p className="l1-resume-note">上次已完成 {session.completedTaskIds.length} 个任务，可以从任务 {taskIndex + 1} 继续。</p>}
         {audioError && <div className="muse-feedback retry" role="alert">声音还没有准备好。请检查网络后重新加载；没有声音时不会开始计题。</div>}
         <button className="btn primary big" onClick={() => void start(false)} disabled={starting}>{starting ? '正在准备声音…' : canResume ? '继续这一课' : '开始这一课'}</button>
-        {canResume && <button type="button" className="btn ghost" onClick={() => void start(true)} disabled={starting}>从头再练</button>}
-        {audioError && <button type="button" className="btn ghost" onClick={() => void start(false)}>重新加载</button>}
+        {canResume && <button className="btn ghost" onClick={() => void start(true)} disabled={starting}>从头再练</button>}
+        {audioError && <button className="btn ghost" onClick={() => void start(false)}>重新加载</button>}
       </main>
     )
   }
@@ -212,8 +212,8 @@ export default function Unit1Lesson({ lessonNumber, onBack, onLessonComplete }: 
         <div className="muse-completion-copy">{meta.completion.map(line => <p key={line}>{line}</p>)}</div>
         <p className="l1-next-note">{meta.next}</p>
         <div className="l1-done-actions">
-          <button type="button" className="btn primary" onClick={() => void start(true)} disabled={starting}>再练一次</button>
-          <button type="button" className="btn ghost" onClick={goBack}>回学习地图</button>
+          <button className="btn primary" onClick={() => void start(true)} disabled={starting}>再练一次</button>
+          <button className="btn ghost" onClick={goBack}>回学习地图</button>
         </div>
       </main>
     )
@@ -268,7 +268,7 @@ export default function Unit1Lesson({ lessonNumber, onBack, onLessonComplete }: 
       { id: 'I02', options: ['A组', 'B组'], answer: 'B组', audio: [
         ...[0, 1.3, 1.9, 3.2].map(at => ({ at, beats: 0.16, kind: 'beat' as const })),
         ...[5, 6, 7, 8].map(at => ({ at, beats: 0.16, kind: 'beat' as const })),
-      ], data: { steadySide: 'B', a: [0, 1300, 1900, 3200], b: [0, 6000, 7000, 8000] } },
+      ], data: { steadySide: 'B', a: [0, 1300, 1900, 3200], b: [0, 1000, 2000, 3000] } },
     ], done1, '连续听 A、B')
     if (taskIndex === 2) task = <RhythmTask title="跟着它，轻轻走或拍" guide="每轮先听 4 拍预备，再跟 4 拍；只记录参与，不评动作对错。" participationOnly steps={[1, 2].map(round => ({ label: `第 ${round} 轮 · 4 拍`, notes: Array.from({ length: 4 }, () => ({ midi: 60 as Midi, duration: 'q' as const })), showSymbols: false, guideAudio: false, showPendulum: true }))} onDone={done2} />
     if (taskIndex === 3) task = <RhythmTask title="听着预备，再把八拍拍出来" guide="前四拍先听，后四拍一起拍；每段都有 4 拍预备。" steps={[1, 2].map(part => ({ label: `第 ${part} 段 · 4 拍`, notes: Array.from({ length: 4 }, () => ({ midi: 60 as Midi, duration: 'q' as const })), showSymbols: false }))} onDone={done3} />
@@ -279,7 +279,7 @@ export default function Unit1Lesson({ lessonNumber, onBack, onLessonComplete }: 
   }
 
   if (lessonNumber === 5) {
-    if (taskIndex === 0) task = <RhythmTask title="先把均匀的拍子找回来" guide="两轮都是 4 个四分音符；还没有二分或全音符。" steps={[1, 2].map(round => ({ label: `第 ${round} 轮 · 4 拍`, notes: Array.from({ length: 4 }, () => ({ midi: 60 as Midi, duration: 'q' as const })), showSymbols: false }))} onDone={done0} />
+    if (taskIndex === 0) task = <RhythmTask title="先把均匀的拍子找回来" guide="两轮都是 4 个四分音符；还没有二分或全音符。" steps={[1, 2].map(round => ({ label: `第 ${round} 轮 · 4 拍`, notes: Array.from({ length: 4 }, () => ({ midi: 60 as Midi, duration: 'q' as const })), showSymbols: true, showPendulum: true }))} onDone={done0} />
     if (taskIndex === 1) task = choice('第二个声音变得更长，还是更短？', '两条视觉线先保持等长；同音高、同音色，只靠耳朵比较。', [
       { id: 'I01', options: ['更长', '更短'], answer: '更长', audio: [q(64, 1, 0), q(64, 2, 2)], display: <div className="muse-equal-lines"><span /><span /></div>, data: { durationPair: [1, 2], pitch: 64 } },
       { id: 'I02', options: ['更长', '更短'], answer: '更短', audio: [q(62, 2, 0), q(62, 1, 3)], display: <div className="muse-equal-lines"><span /><span /></div>, data: { durationPair: [2, 1], pitch: 62 } },
@@ -304,9 +304,9 @@ export default function Unit1Lesson({ lessonNumber, onBack, onLessonComplete }: 
       { id: 'I03', options: ['1拍', '2拍', '4拍'], answer: '4拍', display: durationDisplay('w'), audio: [q(60, 4), ...[0, 1, 2, 3].map(at => ({ at, beats: 0.1, kind: 'beat' as const }))], requiresPlayback: false, data: { symbol: 'w' } },
     ], done1, '点听示例')
     if (taskIndex === 2) task = <SolfegeReadTask onDone={done2} />
-    if (taskIndex === 3) task = <RhythmTask title="现在不管高低，只把长短拍出来" guide="第 1 小节 q q q q；第 2 小节 q q h，最后保持 2 拍。" steps={[{ label: '第 1 小节 · 单一 do', notes: selectBars([1])[0].map(note => ({ ...note, midi: 60 as Midi })), showSymbols: false }, { label: '第 2 小节 · 单一 do', notes: selectBars([2])[0].map(note => ({ ...note, midi: 60 as Midi })), showSymbols: false }]} afterPlayback={() => <div className="muse-actions"><button type="button" className="btn ghost" onClick={() => { void playOriginalOneTwo() }}>连续听原音高</button><span className="muse-support-note">完成后可试听原音高，再进入下一任务。</span></div>} onDone={done3} />
-    if (taskIndex === 4) task = <PerformanceTask title="先分句，再完成前半段" guide="提示默认开启，可逐层关闭；先音高等待，再节奏完成。" defaultHints allowPitchWait steps={[{ label: '第 1—2 小节', bars: [1, 2] }, { label: '第 3—4 小节', bars: [3, 4] }, { label: '连续第 1—4 小节 · 16 拍', bars: [1, 2, 3, 4] }]} onDone={done4} />
-    if (taskIndex === 5) task = <PerformanceTask title="完成后半段" guide="第 6 小节最后回到 do；结尾的 do 延续 4 拍。" defaultHints allowPitchWait steps={[{ label: '第 5—6 小节', bars: [5, 6] }, { label: '第 7—8 小节', bars: [7, 8] }, { label: '连续第 5—8 小节 · 32 拍', bars: [5, 6, 7, 8] }]} onDone={done5} />
+    if (taskIndex === 3) task = <RhythmTask title="现在不管高低，只把长短拍出来" guide="第 1 小节 q q q q；第 2 小节 q q h，最后保持 2 拍。" steps={[{ label: '第 1 小节 · 单一 do', notes: selectBars([1])[0].map(note => ({ ...note, midi: 60 as Midi })), showSymbols: true }, { label: '第 2 小节 · 单一 do', notes: selectBars([2])[0].map(note => ({ ...note, midi: 60 as Midi })), showSymbols: true }]} afterPlayback={() => <div className="muse-actions"><button type="button" className="btn ghost" onClick={() => { void playOriginalOneTwo() }}>连续听原音高</button><span className="muse-support-note">完成后可试听原音高，再进入下一任务。</span></div>} onDone={done3} />
+    if (taskIndex === 4) task = <PerformanceTask title="先分句，再完成前半段" guide="提示默认开启，可逐层关闭；先音高等待，再节奏完成。" defaultHints allowPitchWait steps={[{ label: '第 1—2 小节', bars: [1, 2] }, { label: '第 3—4 小节', bars: [3, 4] }, { label: '连续第 1—4 小节', bars: [1, 2, 3, 4] }]} onDone={done4} />
+    if (taskIndex === 5) task = <PerformanceTask title="完成后半段" guide="第 6 小节最后回到 do；结尾的 do 延续 4 拍。" defaultHints allowPitchWait steps={[{ label: '第 5—6 小节', bars: [5, 6] }, { label: '第 7—8 小节', bars: [7, 8] }, { label: '连续第 5—8 小节', bars: [5, 6, 7, 8] }]} onDone={done5} />
     if (taskIndex === 6) task = <ErrorDetectiveTask seed={seed} onDone={done6} />
     if (taskIndex === 7) task = <PerformanceTask title="完整演奏《玛丽有只小羊羔》" guide="需要时先分句；准备好后，从头完成 8 小节、26 音、32 拍。" allowPitchWait allowReview finalFull steps={[{ label: '完整原谱版 · 8 小节 · 32 拍', bars: [1, 2, 3, 4, 5, 6, 7, 8] }]} onDone={done7} />
   }
