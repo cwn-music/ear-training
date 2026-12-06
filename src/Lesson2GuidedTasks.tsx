@@ -241,6 +241,9 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
   const [activePitch, setActivePitch] = useState<number | null>(null)
   const [wrongSlot, setWrongSlot] = useState<L2Step | null>(null)
   const [message, setMessage] = useState('')
+  const [draggingPitch, setDraggingPitch] = useState<number | null>(null)
+  const [dragOverStep, setDragOverStep] = useState<L2Step | null>(null)
+  const [lastPlacedPitch, setLastPlacedPitch] = useState<number | null>(null)
   const [scalePlayed, setScalePlayed] = useState(false)
   const placementsRef = useRef<Array<{ pitch: number; slot: L2Step; correct: boolean; method: PlacementMethod }>>([])
   const cardNamesRef = useRef(new Map(stepOrder.map((pitch, index) => [pitch, `声音卡${['①', '②', '③'][index]}`])))
@@ -275,6 +278,12 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
   }, [])
 
   useEffect(() => {
+    if (lastPlacedPitch === null) return
+    const timer = window.setTimeout(() => setLastPlacedPitch(null), 320)
+    return () => window.clearTimeout(timer)
+  }, [lastPlacedPitch])
+
+  useEffect(() => {
     if (stage !== 'complete') return
     void playScale()
     return () => stopLesson1Audio()
@@ -290,9 +299,12 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
   const expectedPitch: Record<L2Step, number> = { low: 60, middle: 62, high: 64 }
   const placeCard = (pitch: number, slot: L2Step, method: PlacementMethod) => {
     if (slots[slot] !== null) return
+    setDraggingPitch(null)
+    setDragOverStep(null)
     const correct = expectedPitch[slot] === pitch
     placementsRef.current.push({ pitch, slot, correct, method })
     if (!correct) {
+      setLastPlacedPitch(null)
       setWrongSlot(slot)
       setMessage('这张卡先退回来，已经放对的卡不会清空。再听一听。')
       window.setTimeout(() => setWrongSlot(null), 550)
@@ -304,7 +316,9 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
     setPending(previous => previous.filter(item => item !== pitch))
     setSelected(null)
     setWrongSlot(null)
-    setMessage('放对了。')
+    setLastPlacedPitch(pitch)
+    const stepLabel = slot === 'low' ? '低' : slot === 'middle' ? '中' : '高'
+    setMessage(`${cardNamesRef.current.get(pitch) ?? '声音卡'}已放到${stepLabel}台阶，放对了。`)
     if (Object.values(nextSlots).every(value => value !== null)) setStage('complete')
     else void playNote(pitch)
   }
@@ -335,13 +349,21 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
       key={pitch}
       data-pitch={pitch}
       draggable={!placed}
-      className={'l2-sound-card l2-order-card' + (selected === pitch ? ' selected' : '') + (activePitch === pitch ? ' playing' : '')}
+      className={'l2-sound-card l2-order-card' + (selected === pitch ? ' selected' : '') + (activePitch === pitch ? ' playing' : '') + (draggingPitch === pitch && !placed ? ' dragging' : '') + (lastPlacedPitch === pitch && placed ? ' just-placed' : '')}
       aria-label={`${cardNamesRef.current.get(pitch) ?? '声音卡'}，${placed ? '已放好，点按播放' : '点按选择并播放'}`}
       onDragStart={event => {
         setSelected(pitch)
         setSelectedMethod('drag')
+        setDraggingPitch(pitch)
+        setDragOverStep(null)
+        setLastPlacedPitch(null)
+        setMessage('拖动时，金色台阶就是放置目标。')
         event.dataTransfer.setData('text/plain', String(pitch))
         event.dataTransfer.effectAllowed = 'move'
+      }}
+      onDragEnd={() => {
+        setDraggingPitch(null)
+        setDragOverStep(null)
       }}
       onClick={() => {
         if (placed) {
@@ -350,11 +372,13 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
         }
         setSelected(pitch)
         setSelectedMethod('tap')
+        setDraggingPitch(null)
+        setDragOverStep(null)
         setMessage('已拿起这张卡，再点一个空台阶。')
         void playNote(pitch)
       }}
     >
-      <L2Conch /><strong>{cardNamesRef.current.get(pitch)}</strong><span>{placed ? '已放好' : selected === pitch ? '已拿起' : '点按或拖动'}</span>
+      <L2Conch /><strong>{cardNamesRef.current.get(pitch)}</strong><span>{placed ? '已放好' : draggingPitch === pitch ? '拖到金色台阶' : selected === pitch ? '已拿起' : '点按或拖动'}</span>
     </button>
   )
 
@@ -366,12 +390,30 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
         {(['high', 'middle', 'low'] as L2Step[]).map(step => (
           <div
             key={step}
-            className={'l2-step-slot ' + step + (wrongSlot === step ? ' wrong' : '')}
+            className={'l2-step-slot ' + step + (wrongSlot === step ? ' wrong' : '') + (dragOverStep === step && slots[step] === null ? ' drag-target' : '')}
+            onDragEnter={event => {
+              if (slots[step] === null) {
+                event.preventDefault()
+                setDragOverStep(step)
+              }
+            }}
             onDragOver={event => {
-              if (slots[step] === null) event.preventDefault()
+              if (slots[step] === null) {
+                event.preventDefault()
+                event.dataTransfer.dropEffect = 'move'
+                setDragOverStep(step)
+              }
+            }}
+            onDragLeave={event => {
+              const nextTarget = event.relatedTarget
+              if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+                setDragOverStep(current => current === step ? null : current)
+              }
             }}
             onDrop={event => {
               event.preventDefault()
+              setDraggingPitch(null)
+              setDragOverStep(null)
               const pitch = Number(event.dataTransfer.getData('text/plain')) || selected
               if (pitch !== null) placeCard(pitch, step, 'drag')
             }}
@@ -380,18 +422,18 @@ export function OrderThreeTask({ stepOrder, replayNonce, onDone }: TaskProps & {
             {slots[step] === null ? (
               <button
                 className="l2-empty-slot"
-                aria-label={`${step === 'low' ? '低' : step === 'middle' ? '中' : '高'}台阶，空位`}
+                aria-label={`${step === 'low' ? '低' : step === 'middle' ? '中' : '高'}台阶，${dragOverStep === step ? '松开以放置' : '空位'}`}
                 onClick={() => {
                   if (selected !== null) placeCard(selected, step, selectedMethod)
                 }}
-              >放在这里</button>
+              >{dragOverStep === step ? '松开，放在这里' : '放在这里'}</button>
             ) : card(slots[step] as number, true)}
           </div>
         ))}
       </div>
       {pending.length > 0 && <div className="l2-pending-cards" aria-label="待排声音卡">{pending.map(pitch => card(pitch, false))}</div>}
       {stage === 'complete' && <p className="l1-feedback correct">已经从低到高完整播放。三个声音的顺序排好了。</p>}
-      {message && stage !== 'complete' && <p className="l1-small-hint">{message}</p>}
+      {message && stage !== 'complete' && <p className="l1-small-hint" role="status">{message}</p>}
       <div className="l1-task-actions wrap">
         {stage === 'complete' && <button className="btn ghost" onClick={() => void playScale()}>再从低到高听一遍</button>}
         {stage === 'complete' && <button className="btn primary" disabled={!scalePlayed} onClick={() => onDone({ taskId: 'L02T04', voice: voiceResult, initialOrder: stepOrder, placements: placementsRef.current, usedDrag: placementsRef.current.some(item => item.method === 'drag'), wrongAttempts: placementsRef.current.filter(item => !item.correct).length, completed: true })}>继续</button>}

@@ -31,6 +31,7 @@ export function DirectionWarmupTask({ items, replayNonce, onDone }: TaskProps & 
   const [showPath, setShowPath] = useState(false)
   const [activeNote, setActiveNote] = useState<number | null>(null)
   const [audioError, setAudioError] = useState(false)
+  const [feedbackPlaying, setFeedbackPlaying] = useState(false)
   const recordsRef = useRef<L2DirectionRecord[]>([])
   const replayCountRef = useRef(0)
   const itemStartedAtRef = useRef(Date.now())
@@ -60,7 +61,9 @@ export function DirectionWarmupTask({ items, replayNonce, onDone }: TaskProps & 
   }, [current])
 
   const replayFeedback = useCallback(async () => {
+    if (feedbackPlaying) return
     replayCountRef.current += 1
+    setFeedbackPlaying(true)
     setAudioError(false)
     setActiveNote(null)
     try {
@@ -68,9 +71,10 @@ export function DirectionWarmupTask({ items, replayNonce, onDone }: TaskProps & 
     } catch {
       setAudioError(true)
     } finally {
+      setFeedbackPlaying(false)
       setActiveNote(null)
     }
-  }, [current])
+  }, [current, feedbackPlaying])
 
   useEffect(() => {
     setWrongOption(null)
@@ -78,6 +82,7 @@ export function DirectionWarmupTask({ items, replayNonce, onDone }: TaskProps & 
     setFirstCorrect(null)
     setAttempts(0)
     setShowPath(false)
+    setFeedbackPlaying(false)
     replayCountRef.current = 0
     itemStartedAtRef.current = Date.now()
     void playForAnswer()
@@ -103,6 +108,7 @@ export function DirectionWarmupTask({ items, replayNonce, onDone }: TaskProps & 
     setWrongOption(correct ? null : optionId)
     setShowPath(true)
     setStatus(correct ? 'feedbackCorrect' : 'feedbackRetry')
+    setFeedbackPlaying(correct)
     replayCountRef.current += 1
 
     if (correct) {
@@ -134,12 +140,13 @@ export function DirectionWarmupTask({ items, replayNonce, onDone }: TaskProps & 
       setAudioError(true)
       setStatus(correct ? 'feedbackCorrect' : 'awaitingAnswer')
     } finally {
+      setFeedbackPlaying(false)
       setActiveNote(null)
     }
   }
 
   const next = () => {
-    if (status !== 'feedbackCorrect') return
+    if (status !== 'feedbackCorrect' || feedbackPlaying) return
     stopLesson1Audio()
     if (itemIndex + 1 < items.length) setItemIndex(itemIndex + 1)
     else onDone({ taskId: 'L02T01', items: recordsRef.current, completed: true })
@@ -174,16 +181,16 @@ export function DirectionWarmupTask({ items, replayNonce, onDone }: TaskProps & 
       {status === 'feedbackRetry' && <p className="l1-feedback retry">再听一次，看着声音的路径试一试。</p>}
       {audioError && <p className="l1-feedback retry" role="alert">声音没有加载好，请点“再听一遍”重新加载。</p>}
       <div className="l1-task-actions wrap">
-        <button className="btn ghost" disabled={status === 'playing'} onClick={() => {
+        <button className="btn ghost" disabled={status === 'playing' || feedbackPlaying} onClick={() => {
           if (status === 'feedbackCorrect') void replayFeedback()
           else void playForAnswer(true)
         }}>再听一遍</button>
-        <button className="btn ghost" disabled={attempts === 0 || status === 'playing'} onClick={() => {
+        <button className="btn ghost" disabled={attempts === 0 || status === 'playing' || feedbackPlaying} onClick={() => {
           setShowPath(true)
           if (status === 'feedbackCorrect') void replayFeedback()
           else void playForAnswer(true)
         }}>看路径再听</button>
-        {status === 'feedbackCorrect' && <button className="btn primary" onClick={next}>{itemIndex + 1 < items.length ? '下一题' : '完成这个任务'}</button>}
+        {status === 'feedbackCorrect' && <button className="btn primary" disabled={feedbackPlaying} aria-busy={feedbackPlaying} title={feedbackPlaying ? '请等反馈音播放完毕' : undefined} onClick={next}>{itemIndex + 1 < items.length ? '下一题' : '完成这个任务'}</button>}
       </div>
     </section>
   )
@@ -440,7 +447,7 @@ export function FindKeyTask({ items, replayNonce, onDone }: TaskProps & { items:
       const record: L2KeyRecord = {
         taskId: 'L02T07',
         itemId: current.itemId,
-        pitch: current.pitch,
+        pitch,
         selectedKey: pitch,
         firstSelectedKey: initialSelected,
         firstAttemptCorrect: initialCorrect,

@@ -138,10 +138,29 @@
 }
 .lesson2Page .l2-step-slot .l2-sound-card { width: min(160px, 100%); min-height: 66px; padding: 4px; flex-direction: row; flex-wrap: wrap; cursor: pointer; }
 .lesson2Page .l2-step-slot .l2-sound-card .l2-conch { width: 30px; height: 30px; }
+.lesson2Page .l2-step-slot.drag-target {
+  border-color: var(--gold);
+  background: #fbf6e8;
+  box-shadow: inset 0 0 0 1px var(--gold), 0 6px 16px rgba(34, 48, 74, 0.12);
+  transform: scale(1.025);
+}
+.lesson2Page .l2-step-slot.drag-target .l2-step-label,
+.lesson2Page .l2-step-slot.drag-target .l2-empty-slot { color: #654a16; font-weight: 700; }
 .lesson2Page .l2-pending-cards { max-width: 420px; margin: 12px auto 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .lesson2Page .l2-order-card { min-height: 112px; cursor: grab; }
 .lesson2Page .l2-order-card .l2-conch { width: 42px; height: 42px; object-fit: contain; }
 .lesson2Page .l2-order-card:active { cursor: grabbing; }
+.lesson2Page .l2-order-card.dragging { opacity: 0.45; transform: scale(0.97); }
+.lesson2Page .l2-order-card.just-placed { animation: l2-card-place 260ms ease-out; }
+@keyframes l2-card-place {
+  from { opacity: 0.45; transform: translateY(-14px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson2Page .l2-step-slot,
+  .lesson2Page .l2-order-card { transition: none; }
+  .lesson2Page .l2-order-card.just-placed { animation: none; }
+}
 
 .lesson2Page .l2-three-key-piano {
   position: relative;
