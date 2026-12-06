@@ -447,7 +447,7 @@ export function FindKeyTask({ items, replayNonce, onDone }: TaskProps & { items:
       const record: L2KeyRecord = {
         taskId: 'L02T07',
         itemId: current.itemId,
-        pitch,
+        pitch: current.pitch,
         selectedKey: pitch,
         firstSelectedKey: initialSelected,
         firstAttemptCorrect: initialCorrect,
